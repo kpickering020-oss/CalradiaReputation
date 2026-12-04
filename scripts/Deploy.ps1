@@ -31,6 +31,17 @@ function Find-BannerlordDir {
         $text = Get-Content -LiteralPath $libraryFile -Raw
         $paths = [regex]::Matches($text, '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value -replace '\\\\', '\' }
         foreach ($library in $paths) {
+            $rootExists = $false
+            try {
+                $rootExists = Test-Path -LiteralPath $library
+            }
+            catch {
+                continue
+            }
+            if (-not $rootExists) {
+                continue
+            }
+
             $candidate = Join-Path $library "steamapps\common\Mount & Blade II Bannerlord"
             if (Test-Path -LiteralPath (Join-Path $candidate "Modules")) {
                 return $candidate
